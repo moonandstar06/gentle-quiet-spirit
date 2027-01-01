@@ -48,6 +48,13 @@ async function sync(op,key,value,extra={}){
  let pos=window.scrollY,open=[...main.querySelectorAll('details')].map(d=>d.open)
  try{
  let x=await call({op,key,value,...extra})
+ if(x.pending){
+ notice.textContent='Waiting for device approval'
+ const box=document.getElementById('pending')
+ box.textContent='Request '+x.pending+' · '+(extra.name.toLowerCase()==='chari'?'In your Dgroup Google Sheet, open Devices and tick Approve beside this matching request.':'Ask your Dleader to approve this matching request in Devices.')+' Then tap Sign in again.'
+ box.scrollIntoView({block:'center'})
+ return
+ }
  if(op==='change'){if(x.changed){alert('Password changed. Sign in with your new password.');location.reload();return}throw Error('Please refresh and try again.')}
  if(op==='logout'){location.reload();return}
  if(!x.token)throw Error('No session')
@@ -57,7 +64,7 @@ async function sync(op,key,value,extra={}){
  refresh.hidden=false
  go(tab)
  if(op!=='login'){main.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);window.scrollTo(0,pos)}
- notice.textContent=me+' · '+(op==='add'?'Added. Setup code is in the Access sheet.':op==='read'||op==='login'?'Up to date':'Saved')
+ notice.textContent=me+' · '+(op==='add'?'Added. Approve her first device in the Devices sheet.':op==='read'||op==='login'?'Up to date':'Saved')
  }catch(e){notice.textContent='Could not confirm. '+e.message;alert(notice.textContent);if(e.message.includes('expired'))location.reload()}
  finally{busy=false;main.inert=nav.inert=false}
 }
@@ -133,19 +140,24 @@ async function proof(pass,name){
  return Array.from(await derive(pass,salt),v=>v.toString(16).padStart(2,'0')).join('')
 }
 function changePassword(){
- main.innerHTML=card('<h2>Change password</h2>'+form((starter?'<label>Private code from your Dleader<input type=password name=code required></label>':'<label>Current password<input type=password name=current autocomplete=current-password required></label>')+'<label>New personal password (12 or more characters)<input name=next type=password minlength=12 required autocomplete=new-password></label><label>Confirm password<input name=again type=password required autocomplete=new-password></label>','Save password')+btn('Cancel','go(4)'))
+ main.innerHTML=card('<h2>Change password</h2>'+form((starter?'':'<label>Current password<input type=password name=current autocomplete=current-password required></label>')+'<label>New personal password (12 or more characters)<input name=next type=password minlength=12 required autocomplete=new-password></label><label>Confirm password<input name=again type=password required autocomplete=new-password></label>','Save password')+btn('Cancel','go(4)'))
  main.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
  let d=Object.fromEntries(new FormData(e.target))
  if(d.next!==d.again)return alert('Passwords do not match.')
- await sync('change',null,null,{code:d.code?.trim(),currentProof:d.current?await proof(d.current,me):'',newProof:await proof(d.next,me)})
+ await sync('change',null,null,{currentProof:d.current?await proof(d.current,me):'',newProof:await proof(d.next,me)})
  }
 }
 function login(first=true){
- main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card('<h3>'+(first?'Starter sign-in':'Personal sign-in')+'</h3>'+form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>'+(first?'Starter passcode':'Personal password')+'<input name="pass" type="password" autocomplete="current-password" required></label>'+(first?'<label>Private code from your Dleader<input type="password" name="code" required autocomplete="off"></label>':''),'Sign in')+'<p>'+btn(first?'Use my personal password':'Use starter passcode','login('+(!first)+')')+'</p><small>Records, including messages, are stored in the group owner’s Google Sheet and can be read by the owner.</small>')
+ main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card('<h3>'+(first?'Starter sign-in':'Personal sign-in')+'</h3>'+form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>'+(first?'Starter passcode':'Personal password')+'<input name="pass" type="password" autocomplete="current-password" required></label>','Sign in')+'<p id=pending role=status></p><p>'+btn(first?'Use my personal password':'Use starter passcode','login('+(!first)+')')+'</p><small>Records, including messages, are stored in the group owner’s Google Sheet and can be read by the owner.</small>')
  main.querySelector('form').onsubmit=async e=>{
  e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),raw=d.member.trim().normalize(),name=raw.toUpperCase()===raw||raw.toLowerCase()===raw?raw.toLowerCase().replace(/(^| )\p{L}/gu,c=>c.toUpperCase()):raw
- await sync('login',null,null,{name,starter:first,proof:await proof(d.pass,first?'':name),code:d.code?.trim()})
+ let device=''
+ if(first)try{
+ device=localStorage.getItem('gqs-device-v3')
+ if(!device){device=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');localStorage.setItem('gqs-device-v3',device)}
+ }catch{return alert('Please open this page in a regular browser with storage enabled.')}
+ await sync('login',null,null,{name,starter:first,proof:await proof(d.pass,first?'':name),device})
  }
 }
 if(endpoint)login();else main.innerHTML=card('<h2>Gentle &amp; Quiet Spirit</h2><p>Member sign-in is being set up. Please check back soon.</p>')
