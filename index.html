@@ -35,7 +35,7 @@ function conversation(a,i){
 const validName=p=>typeof p==='string'&&/^[\p{L}][\p{L}\p{M} .’'-]{0,39}$/u.test(p)&&!(p in Object.prototype)
 
 const endpoint=window.dgroupEndpoint
-let token='',busy=false
+let token='',busy=false,starter=false
 async function call(data){
  const r=await fetch(endpoint,{method:'POST',credentials:'omit',body:JSON.stringify({...data,token})})
  const x=await r.json()
@@ -48,9 +48,10 @@ async function sync(op,key,value,extra={}){
  let pos=window.scrollY,open=[...main.querySelectorAll('details')].map(d=>d.open)
  try{
  let x=await call({op,key,value,...extra})
+ if(op==='change'){if(x.changed){alert('Password changed. Sign in with your new password.');location.reload();return}throw Error('Please refresh and try again.')}
  if(op==='logout'){location.reload();return}
  if(!x.token)throw Error('No session')
- token=x.token;me=x.me;people=x.people;profiles=x.profiles;notes=x.notes;words=x.words;progress=x.progress
+ starter=x.starter;token=x.token;me=x.me;people=x.people;profiles=x.profiles;notes=x.notes;words=x.words;progress=x.progress
  slots=x.slots.map(a=>({...a,date:new Date(a.date)})).sort((a,b)=>a.date-b.date)
  weeks.forEach((w,i)=>Object.assign(w,x.meetings[i]||{}))
  refresh.hidden=false
@@ -95,8 +96,8 @@ if(!n){
  let date=next.d.toLocaleDateString('en-US',{month:'long',weekday:'long',day:'numeric',timeZone:'Asia/Manila'})
  s='<section class="hero">'+landscape+'<b>NEXT GATHERING</b><h1>'+esc(next.title)+'</h1><p>'+date+' · 10 AM Manila'+(zone==='Asia/Manila'?'':'<br>Your time · '+local(next.d))+'<br>'+ '<span id="nextHost" data-index="'+weeks.indexOf(next)+'">'+(next.host?'Led by '+esc(next.host):'Leader to be assigned')+'</span></p><button class="primary" onclick="month='+next.m+';go(1);document.getElementById(&quot;guide'+weeks.indexOf(next)+'&quot;).open=true">Open study guide &nbsp; →</button></section>'+row('<small>Memory verse</small>'+year[next.m][1],'month='+next.m+';go(6)')+row('One-on-one with '+(leader?'a sister':people[0]),'go(5)')+row('Share a prayer request','go(3)')
 }
-if(!n)s+=roster(leader)
-if(n===4)s+=row('Sisters','go(2)')+row('One-on-one','go(5)')+row('Memory verses','go(6)')+row('Sign out','sync(&quot;logout&quot;)')+card('<b>OUR PRAYER FOR 2027</b><h3>Lord, help us nurture two or three new Dgroups together.</h3>Who might need a place to belong? Begin with one name in prayer.')
+if(!n)s+= (starter?row('Set a personal password','changePassword()'):'')+roster(leader)
+if(n===4)s+=row('Change password','changePassword()')+row('Sisters','go(2)')+row('One-on-one','go(5)')+row('Memory verses','go(6)')+row('Sign out','sync(&quot;logout&quot;)')+card('<b>OUR PRAYER FOR 2027</b><h3>Lord, help us nurture two or three new Dgroups together.</h3>Who might need a place to belong? Begin with one name in prayer.')
 if(n===1)s+=pick()+'<p>Every other Friday · 10 AM Manila</p>'+weeks.map((w,i)=>w.m===month?card('<b>'+w.d.toLocaleDateString('en-US',{timeZone:'Asia/Manila',month:'long',day:'numeric'}).toUpperCase()+' · MANILA</b><h3>'+esc(w.title)+'</h3>'+local(w.d)+'<p>Leader · '+esc(w.host||'Unassigned')+'</p><details id="guide'+i+'"><summary>Study guide</summary>'+prepare(w)+'</details>'+(leader?'<details><summary>Assign leader or edit topic</summary><label>Leader<select onchange="assign('+i+',this.value)"><option value="">Unassigned</option>'+people.map(p=>'<option '+(p===w.host?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label>Topic<input value="'+esc(w.title)+'" onchange="sync(&quot;meeting&quot;,'+i+',this.value,{field:&quot;title&quot;})"></label><button onclick="go(1)">Done</button></details>':'')):'').join('')
 if(n===2)s+=(leader?addBox():'')+card(form('Visible to all sisters<input name=body required placeholder="City and a short introduction" value="'+esc(profiles[me])+'">','Save introduction'))+people.map(p=>card('<h3>'+p+(p===people[0]?' · Dleader':'')+'</h3>'+esc(profiles[p]))).join('')
 if([3,7].includes(n)){
@@ -126,10 +127,26 @@ async function derive(password,salt){
  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},k,256))
 }
 
-function login(){
- main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card(form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>Password<input name="pass" type="password" minlength="12" autocomplete="current-password" required></label><details><summary>First visit? Create your password</summary>Enter a new password above (12+ characters) and your private setup code below.<input type="password" name="code" placeholder="One-time setup code"></details>','Continue')+'<p>Only share what you are comfortable storing in the group owner’s Google Sheet. The owner can access stored records, including messages.</p>')
- let f=main.querySelector('form')
- f.onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(f)),name=d.member.trim().normalize(),salt=new TextEncoder().encode('gqs-2027-moonandstar06:'+name),proof=Array.from(await derive(d.pass,salt),v=>v.toString(16).padStart(2,'0')).join('');sync('login',null,null,{name,proof,code:d.code.trim()})}
+
+async function proof(pass,name){
+ const salt=new TextEncoder().encode(name?'gqs-2027-moonandstar06:'+name:'gqs-start-v2')
+ return Array.from(await derive(pass,salt),v=>v.toString(16).padStart(2,'0')).join('')
+}
+function changePassword(){
+ main.innerHTML=card('<h2>Change password</h2>'+form((starter?'<label>Private code from your Dleader<input type=password name=code required></label>':'<label>Current password<input type=password name=current autocomplete=current-password required></label>')+'<label>New personal password (12 or more characters)<input name=next type=password minlength=12 required autocomplete=new-password></label><label>Confirm password<input name=again type=password required autocomplete=new-password></label>','Save password')+btn('Cancel','go(4)'))
+ main.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ let d=Object.fromEntries(new FormData(e.target))
+ if(d.next!==d.again)return alert('Passwords do not match.')
+ await sync('change',null,null,{code:d.code?.trim(),currentProof:d.current?await proof(d.current,me):'',newProof:await proof(d.next,me)})
+ }
+}
+function login(first=true){
+ main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card('<h3>'+(first?'Starter sign-in':'Personal sign-in')+'</h3>'+form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>'+(first?'Starter passcode':'Personal password')+'<input name="pass" type="password" autocomplete="current-password" required></label>'+(first?'<label>Private code from your Dleader<input type="password" name="code" required autocomplete="off"></label>':''),'Sign in')+'<p>'+btn(first?'Use my personal password':'Use starter passcode','login('+(!first)+')')+'</p><small>Records, including messages, are stored in the group owner’s Google Sheet and can be read by the owner.</small>')
+ main.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),raw=d.member.trim().normalize(),name=raw.toUpperCase()===raw||raw.toLowerCase()===raw?raw.toLowerCase().replace(/(^| )\p{L}/gu,c=>c.toUpperCase()):raw
+ await sync('login',null,null,{name,starter:first,proof:await proof(d.pass,first?'':name),code:d.code?.trim()})
+ }
 }
 if(endpoint)login();else main.innerHTML=card('<h2>Gentle &amp; Quiet Spirit</h2><p>Member sign-in is being set up. Please check back soon.</p>')
 </script></html>
