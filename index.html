@@ -48,23 +48,16 @@ async function sync(op,key,value,extra={}){
  let pos=window.scrollY,open=[...main.querySelectorAll('details')].map(d=>d.open)
  try{
  let x=await call({op,key,value,...extra})
- if(x.pending){
- notice.textContent='Waiting for device approval'
- const box=document.getElementById('pending')
- box.textContent='Request '+x.pending+' · '+(extra.name.toLowerCase()==='chari'?'In your Dgroup Google Sheet, open Devices and tick Approve beside this matching request.':'Ask your Dleader to approve this matching request in Devices.')+' Then tap Sign in again.'
- box.scrollIntoView({block:'center'})
- return
- }
  if(op==='change'){if(x.changed){alert('Password changed. Sign in with your new password.');location.reload();return}throw Error('Please refresh and try again.')}
  if(op==='logout'){location.reload();return}
  if(!x.token)throw Error('No session')
- starter=x.starter;token=x.token;me=x.me;people=x.people;profiles=x.profiles;notes=x.notes;words=x.words;progress=x.progress
+ zoom=x.zoom;eligible=x.eligible||[];invite='';starter=x.starter;token=x.token;me=x.me;people=x.people;profiles=x.profiles;notes=x.notes;words=x.words;progress=x.progress
  slots=x.slots.map(a=>({...a,date:new Date(a.date)})).sort((a,b)=>a.date-b.date)
  weeks.forEach((w,i)=>Object.assign(w,x.meetings[i]||{}))
  refresh.hidden=false
  go(tab)
  if(op!=='login'){main.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);window.scrollTo(0,pos)}
- notice.textContent=me+' · '+(op==='add'?'Added. Approve her first device in the Devices sheet.':op==='read'||op==='login'?'Up to date':'Saved')
+ notice.textContent=me+' · '+(op==='add'?'Added. Create her invitation under Sisters.':op==='read'||op==='login'?'Up to date':'Saved')
  }catch(e){notice.textContent='Could not confirm. '+e.message;alert(notice.textContent);if(e.message.includes('expired'))location.reload()}
  finally{busy=false;main.inert=nav.inert=false}
 }
@@ -92,8 +85,46 @@ function roster(leader){
  const rows=weeks.map(line)
  return '<div class="roster"><h2>Leader assignments</h2><p>Fridays · 10 AM Manila · <span id="count">'+weeks.filter(w=>w.host).length+'</span> of 25 assigned</p>'+(leader?addBox():'')+(start?'<details><summary>Past gatherings</summary>'+rows.slice(0,start).join('')+'</details>':'')+rows.slice(start,start+4).join('')+(start+4<rows.length?'<details id="remaining"><summary>Show remaining dates ('+(rows.length-start-4)+')</summary>'+rows.slice(start+4).join('')+'</details>':'')+'</div>'
 }
+
+let zoom='',eligible=[],invite=new URLSearchParams(location.hash.slice(1)).get('invite')||''
+if(invite)history.replaceState(null,'',location.pathname+location.search)
+const phoneZone=zone,zones=[...new Set([phoneZone,'Asia/Manila','UTC',...(Intl.supportedValuesOf?.('timeZone')||['America/Chicago','America/New_York','America/Los_Angeles','Europe/London','Asia/Dubai','Australia/Sydney'])])]
+let chosen=''
+try{chosen=localStorage.getItem('gqsZone')||''}catch{}
+if(zones.includes(chosen))zone=chosen
+function setZone(z){chosen=z;zone=z||phoneZone;try{localStorage.setItem('gqsZone',z)}catch{}go(tab)}
+function meetingTime(d){return d.toLocaleString('en-US',{timeZone:zone,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
+async function inviteFor(i,b){
+ if(!confirm('Create a personal invitation for '+people[i]+'? Any previous unused invitation for her will expire.'))return
+ b.disabled=true
+ try{
+ const data=await call({op:'invite',value:people[i]})
+ if(!data.invite)throw Error('Use Refresh and check whether this sister already has a personal password.')
+ let url=location.origin+location.pathname+'?v=6#invite='+data.invite
+ let box=b.parentElement.querySelector('div')
+ box.innerHTML='<p>Send privately to this sister only. Valid once for 7 days.</p><input readonly aria-label="Personal invitation"><button>Copy link</button>'
+ let field=box.querySelector('input');field.value=url
+ box.querySelector('button').onclick=async e=>{field.select();try{await navigator.clipboard.writeText(url);e.target.textContent='Copied'}catch{alert('Copy the selected invitation.')}}
+ }catch(e){alert(e.message)}finally{b.disabled=false}
+}
+function meetingTools(){
+ return '<article><b>EVERY OTHER FRIDAY · 10 AM MANILA</b><p><a style="display:inline-block;border-radius:12px;text-decoration:none" class="primary" target="_blank" rel="noopener noreferrer" href="'+esc(zoom)+'">Join Zoom ↗</a> &nbsp; ID '+esc(zoom.split('/').pop())+'</p><label>Meeting time zone<select onchange="setZone(this.value)"><option value="">Automatic · '+phoneZone+'</option>'+zones.map(z=>'<option value="'+z+'" '+(chosen===z?'selected':'')+'>'+z.replaceAll('_',' ')+'</option>').join('')+'</select></label><details><summary>Calendar reminders</summary><label>Alert me<select id="lead"><option value="15">15 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option><option value="1440">1 day before</option><option value="0">No alert</option></select></label><button onclick="calendar()">Add 2027 meetings (.ics)</button><p>Import once into your calendar and enable notifications. Includes Zoom and a one-hour placeholder for each meeting. Check your calendar’s alert settings after importing.</p></details></article>'
+}
+function ics(minutes){
+ const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace('.000Z','Z').replace(/\.\d{3}Z$/,'Z')
+ let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gentle Spirit//Dgroup 2027//EN','CALSCALE:GREGORIAN']
+ for(const w of weeks){
+ lines.push('BEGIN:VEVENT','UID:gqs-'+stamp(w.d)+'@moonandstar06.github.io','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(w.d),'DURATION:PT1H','SUMMARY:Gentle & Quiet Spirit Dgroup','LOCATION:'+zoom,'URL:'+zoom,'DESCRIPTION:Join Zoom '+zoom)
+ if(minutes)lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Dgroup meeting','TRIGGER:-PT'+minutes+'M','END:VALARM')
+ lines.push('END:VEVENT')
+ }
+ return [...lines,'END:VCALENDAR',''].join('\r\n')
+}
+function calendar(){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(+document.getElementById('lead').value)],{type:'text/calendar;charset=utf-8'}));a.download='Gentle-Spirit-2027.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
 function go(n){
-tab=n;let leader=me===people[0],key=me+month,y=year[month],v=words[key]||'',next=weeks.find(w=>+w.d>=Date.now())||weeks[0]
+tab=n;let leader=me===people[0],key=me+month,y=year[month],v=words[key]||'',next=weeks.find(w=>+w.d+3600000>=Date.now())||weeks[24]
 const routes=[0,1,3,7,4],icons=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M4 5H20V21H4Z M4 10H20 M8 3V7 M16 3V7','M12 21L4 13C-2 6 7 0 12 7C17 0 26 6 20 13Z','M3 4H21V17H9L3 21Z M7 9H17 M7 13H13','M4 12h1m6 0h1m6 0h1']
 nav.innerHTML=routes.map((r,i)=>'<button '+(r===(routes.includes(n)?n:4)?'class="on" aria-current="page"':'')+' onclick="go('+r+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(r===4?3:1.65)+'" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'+tabs[r]+'</button>').join('')
 const row=(title,action)=>'<button class="row" onclick="'+action+'"><div>'+title+'</div><span>›</span></button>'
@@ -101,12 +132,12 @@ let s='<h2>'+tabs[n]+'</h2>'
 const landscape='<svg aria-hidden="true" class="land" viewBox="0 0 800 340" preserveAspectRatio="none"><circle cx="678" cy="143" r="54" fill="#fffbde"/><path fill="#d7dec2" d="M310 340Q460 212 555 232T800 128V340Z"/><path fill="#b5c3a4" d="M370 340Q520 190 670 237T800 220V340Z"/><path fill="#859976" d="M430 340C590 306 665 192 800 230V340Z"/><path fill="#526d51" d="M520 340Q700 256 800 279V340Z"/></svg>'
 if(!n){
  let date=next.d.toLocaleDateString('en-US',{month:'long',weekday:'long',day:'numeric',timeZone:'Asia/Manila'})
- s='<section class="hero">'+landscape+'<b>NEXT GATHERING</b><h1>'+esc(next.title)+'</h1><p>'+date+' · 10 AM Manila'+(zone==='Asia/Manila'?'':'<br>Your time · '+local(next.d))+'<br>'+ '<span id="nextHost" data-index="'+weeks.indexOf(next)+'">'+(next.host?'Led by '+esc(next.host):'Leader to be assigned')+'</span></p><button class="primary" onclick="month='+next.m+';go(1);document.getElementById(&quot;guide'+weeks.indexOf(next)+'&quot;).open=true">Open study guide &nbsp; →</button></section>'+row('<small>Memory verse</small>'+year[next.m][1],'month='+next.m+';go(6)')+row('One-on-one with '+(leader?'a sister':people[0]),'go(5)')+row('Share a prayer request','go(3)')
+ s='<section class="hero">'+landscape+'<b>NEXT GATHERING</b><h1>'+esc(next.title)+'</h1><p>'+date+' · 10 AM Manila'+(zone==='Asia/Manila'?'':'<br>Your time · '+meetingTime(next.d))+'<br>'+ '<span id="nextHost" data-index="'+weeks.indexOf(next)+'">'+(next.host?'Led by '+esc(next.host):'Leader to be assigned')+'</span></p><button class="primary" onclick="month='+next.m+';go(1);document.getElementById(&quot;guide'+weeks.indexOf(next)+'&quot;).open=true">Open study guide &nbsp; →</button></section>'+meetingTools()+row('<small>Memory verse</small>'+year[next.m][1],'month='+next.m+';go(6)')+row('One-on-one with '+(leader?'a sister':people[0]),'go(5)')+row('Share a prayer request','go(3)')
 }
 if(!n)s+= (starter?row('Set a personal password','changePassword()'):'')+roster(leader)
 if(n===4)s+=row('Change password','changePassword()')+row('Sisters','go(2)')+row('One-on-one','go(5)')+row('Memory verses','go(6)')+row('Sign out','sync(&quot;logout&quot;)')+card('<b>OUR PRAYER FOR 2027</b><h3>Lord, help us nurture two or three new Dgroups together.</h3>Who might need a place to belong? Begin with one name in prayer.')
-if(n===1)s+=pick()+'<p>Every other Friday · 10 AM Manila</p>'+weeks.map((w,i)=>w.m===month?card('<b>'+w.d.toLocaleDateString('en-US',{timeZone:'Asia/Manila',month:'long',day:'numeric'}).toUpperCase()+' · MANILA</b><h3>'+esc(w.title)+'</h3>'+local(w.d)+'<p>Leader · '+esc(w.host||'Unassigned')+'</p><details id="guide'+i+'"><summary>Study guide</summary>'+prepare(w)+'</details>'+(leader?'<details><summary>Assign leader or edit topic</summary><label>Leader<select onchange="assign('+i+',this.value)"><option value="">Unassigned</option>'+people.map(p=>'<option '+(p===w.host?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label>Topic<input value="'+esc(w.title)+'" onchange="sync(&quot;meeting&quot;,'+i+',this.value,{field:&quot;title&quot;})"></label><button onclick="go(1)">Done</button></details>':'')):'').join('')
-if(n===2)s+=(leader?addBox():'')+card(form('Visible to all sisters<input name=body required placeholder="City and a short introduction" value="'+esc(profiles[me])+'">','Save introduction'))+people.map(p=>card('<h3>'+p+(p===people[0]?' · Dleader':'')+'</h3>'+esc(profiles[p]))).join('')
+if(n===1)s+=meetingTools()+pick()+'<p>Every other Friday · 10 AM Manila</p>'+weeks.map((w,i)=>w.m===month?card('<b>'+w.d.toLocaleDateString('en-US',{timeZone:'Asia/Manila',month:'long',day:'numeric'}).toUpperCase()+' · MANILA</b><h3>'+esc(w.title)+'</h3>'+meetingTime(w.d)+'<p>Leader · '+esc(w.host||'Unassigned')+'</p><details id="guide'+i+'"><summary>Study guide</summary>'+prepare(w)+'</details>'+(leader?'<details><summary>Assign leader or edit topic</summary><label>Leader<select onchange="assign('+i+',this.value)"><option value="">Unassigned</option>'+people.map(p=>'<option '+(p===w.host?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label>Topic<input value="'+esc(w.title)+'" onchange="sync(&quot;meeting&quot;,'+i+',this.value,{field:&quot;title&quot;})"></label><button onclick="go(1)">Done</button></details>':'')):'').join('')
+if(n===2)s+=(leader?addBox():'')+card(form('Visible to all sisters<input name=body required placeholder="City and a short introduction" value="'+esc(profiles[me])+'">','Save introduction'))+people.map((p,i)=>card('<h3>'+esc(p)+(p===people[0]?' · Dleader':'')+'</h3>'+esc(profiles[p])+(leader&&eligible.includes(p)?'<p></p>'+btn('Create invitation','inviteFor('+i+',this)')+'<div></div>':''))).join('')
 if([3,7].includes(n)){
 let fields=n===3?'<select name=to><option value="'+esc(people[0])+'">Private with Dleader</option><option>Whole group</option></select>'+area('What would you like prayer for?'):'To<select name=to>'+people.filter(p=>p!==me).map(p=>'<option>'+p+'</option>').join('')+'</select><textarea name=body placeholder="Write a prayer or attach a voice memo"></textarea>Voice memo (up to 1.1 MB)<input type=file name=voice accept="audio/*">'
 s+=card(form(fields,n===7?'Send prayer':'Save'))+notes.map((a,i)=>a.n===n&&[a.from,a.to,'Whole group'].some(p=>p===me||a.to==='Whole group')?card('<b>'+a.from+' → '+a.to+' · '+a.date+'</b><p>'+esc(a.body)+'</p>'+(a.voice?btn('Listen to prayer','playVoice('+i+',this)'):'')+(n!==7?(a.done?(n===3?'Answered ✓':'Completed ✓'):a.from===me?btn(n===3?'Mark answered':'Mark completed','sync(&quot;answer&quot;,notes['+i+'].id)'):'Open'):'') ):'').reverse().join('')
@@ -149,7 +180,7 @@ function changePassword(){
  }
 }
 function login(first=true){
- main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card('<h3>'+(first?'Starter sign-in':'Personal sign-in')+'</h3>'+form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>'+(first?'Starter passcode':'Personal password')+'<input name="pass" type="password" autocomplete="current-password" required></label>','Sign in')+'<p id=pending role=status></p><p>'+btn(first?'Use my personal password':'Use starter passcode','login('+(!first)+')')+'</p><small>Records, including messages, are stored in the group owner’s Google Sheet and can be read by the owner.</small>')
+ main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card('<h3>'+(first?'Starter sign-in':'Personal sign-in')+'</h3>'+form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>'+(first?'Starter passcode':'Personal password')+'<input name="pass" type="password" autocomplete="current-password" required></label>','Sign in')+'<p role=status>'+(invite?'Your personal invitation is ready. Use your name and starter passcode.':'First time? Open the personal link from your Dleader.')+'</p><p>'+btn(first?'Use my personal password':'Use starter passcode','login('+(!first)+')')+'</p><small>Records, including messages, are stored in the group owner’s Google Sheet and can be read by the owner.</small>')
  main.querySelector('form').onsubmit=async e=>{
  e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),raw=d.member.trim().normalize(),name=raw.toUpperCase()===raw||raw.toLowerCase()===raw?raw.toLowerCase().replace(/(^| )\p{L}/gu,c=>c.toUpperCase()):raw
  let device=''
@@ -157,7 +188,7 @@ function login(first=true){
  device=localStorage.getItem('gqs-device-v3')
  if(!device){device=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');localStorage.setItem('gqs-device-v3',device)}
  }catch{return alert('Please open this page in a regular browser with storage enabled.')}
- await sync('login',null,null,{name,starter:first,proof:await proof(d.pass,first?'':name),device})
+ await sync('login',null,null,{name,invite,starter:first,proof:await proof(d.pass,first?'':name),device})
  }
 }
 if(endpoint)login();else main.innerHTML=card('<h2>Gentle &amp; Quiet Spirit</h2><p>Member sign-in is being set up. Please check back soon.</p>')
