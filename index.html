@@ -1,0 +1,134 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Gentle & Quiet Spirit · 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:1020px;background:#faf8f3;color:#29483e;font:16px/1.55 system-ui}header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}nav{margin:20px 0}small,b{font-size:12px;letter-spacing:1px}h1,h2,h3{font:normal 34px Georgia;margin:10px 0}h1{font-size:clamp(34px,5vw,55px)}h3{font-size:23px}article,section{background:white;border:1px solid #e4e2d8;padding:22px;border-radius:20px;margin:12px 0;overflow-wrap:anywhere}section{position:relative;overflow:hidden;padding:36px;background:linear-gradient(115deg,#e2ecdf,#f8e5d4);isolation:isolate}svg{position:absolute;right:-35px;bottom:-40px;z-index:-1;opacity:.37}button,input,select,textarea{font:inherit;color:inherit;max-width:100%;padding:10px 14px;border-radius:12px;border:1px solid #ccd6cc;background:white}button{cursor:pointer;font-size:14px;min-height:44px}button:hover,.on,form button{background:#305748;color:white}input,textarea,form select{display:block;width:100%;margin:8px 0 14px}textarea{height:95px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}p{white-space:pre-line}summary{cursor:pointer;padding:10px 0}audio{max-width:100%}@media(max-width:600px){body{padding:12px}section,article{padding:17px}svg{opacity:.13}nav button{flex:auto;padding:7px}.grid{gap:0}}
+body{background:#faf5e9;color:#40482f}section{background:linear-gradient(112deg,#fffcf3,#ebe7ca);border-color:#d9cead}article{background:#fffdf6;border-color:#e2d8be;box-shadow:0 3px 9px #5a452209}button:hover,.on,form button{background:#505e39}b{color:#795e32}details{border-top:1px solid #ded6bd;margin:14px 0}summary,a{color:#4c5c34;font-weight:600}li{margin:10px 0}h3{line-height:1.25}header b{letter-spacing:2px}svg{opacity:.22}@media(max-width:600px){svg{opacity:.09}}
+body{max-width:880px;background:#fbf8ef;color:#303f31;padding:20px 24px 48px}header{font:24px Georgia;letter-spacing:-.65px}header select{font:15px system-ui;background:transparent;border:0;min-height:44px;padding:6px}body>small{display:block;font-size:12px;letter-spacing:0;color:#73654f}
+nav{gap:4px;border-bottom:1px solid #dcdacd;padding:6px 0;margin:14px 0 26px}nav button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;background:none;border:none;font-weight:550;color:#636c5c}nav button.on,nav button:hover{background:#e6eadb;color:#31492b}nav svg{position:static;opacity:1;z-index:auto;width:21px;height:21px}button{font-weight:550}button:focus-visible,summary:focus-visible{outline:3px solid #99763b}
+section.hero{background:#edf0e1;padding:34px;border:0;position:relative}svg.land{opacity:1;right:0;bottom:0;height:100%;width:100%;position:absolute}h1{font-size:clamp(29px,4.7vw,42px);line-height:1.13;max-width:65%;letter-spacing:-.8px;margin:14px 0}b{letter-spacing:1.5px;font-size:11px}.hero p{font-size:15px;margin:12px 0 20px}.primary{background:#3c563a;color:white;border:none;padding:13px 20px}.row{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;background:transparent;border:0;border-radius:0;border-bottom:1px solid #deded0;padding:19px 5px;font-size:16px}.row:hover{background:#f2efdf;color:#303f31}.row span{font:22px Georgia}.row small{display:block;letter-spacing:0;font-size:14px}article{box-shadow:none}article select{display:block;margin:6px 0 14px;width:100%}details{margin-bottom:0}summary{padding:14px 0}input,textarea,select{min-width:0}#main{overflow-wrap:anywhere}
+@media(max-width:660px){body{padding:12px 16px calc(100px + env(safe-area-inset-bottom))}header{font-size:20px}nav{position:fixed;z-index:20;bottom:0;left:0;right:0;background:#fffdf6;margin:0;border-top:1px solid #deded0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:0;flex-wrap:nowrap}nav button{flex:1 1 0;min-width:0;flex-direction:column;font-size:11px;gap:3px;padding:7px 0}nav button.on{background:#eef0e4}section.hero{padding:22px 18px 66px;margin-top:20px}h1{max-width:100%;font-size:28px}.hero p{margin-bottom:15px}svg.land{height:40%}.row{padding:16px 2px}h2{font-size:29px;margin-top:24px}}
+header select{max-width:38%;text-overflow:ellipsis}.roster{margin-top:34px}.roster h2{font-size:27px;margin:0}.roster p{font-size:14px;color:#646955;margin:5px 0 14px}.assignment{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;border-bottom:1px solid #dfdfd3;padding:8px 0;min-height:55px}.assignment select{width:100%;min-height:44px;margin:0;background:#fffdf6}.assignment time{font-weight:600;font-size:15px}.assignment select:invalid{color:#71765f}.roster details{margin-top:12px}.roster summary{padding:16px 0}.add{margin:10px 0}.add input{margin:6px 0}
+</style>
+<header><span>❧ Gentle & Quiet Spirit</span><button id="refresh" hidden onclick="sync('read')">Refresh</button></header><small id="notice" role="status"></small>
+<nav id=nav></nav><main id=main></main>
+<script src="connection.js"></script><script>
+const year=[["A gentle and quiet spirit", "1 Peter 3:4", ["Renewing our covenant and cultivating a gentle spirit"]], ["Knowing the Helper", "John 14:26", ["Jesus promises the Helper", "How the Spirit brings Jesus’ words to mind"]], ["Walking by the Spirit", "Galatians 5:25", ["Surrendering our desires", "Keeping in step with the Spirit at home"]], ["Prayer in weakness", "Romans 8:26", ["Praying when words fail", "Interceding while we wait", "Stories of grace in weakness"]], ["Depending on Jesus", "John 15:5", ["Where am I relying on myself?", "Abiding in Jesus before serving"]], ["Discerning His leading", "John 16:14", ["Testing impressions against Scripture", "Seeking wise counsel and obeying"]], ["Fruit at home", "Galatians 5:22–23", ["Patience under pressure", "Gentleness in difficult conversations"]], ["Praying for one woman", "Colossians 4:3", ["Praying for one woman by name", "Listening to her story and extending an invitation"]], ["Witnesses by His power", "Acts 1:8", ["Sharing my testimony and the gospel", "Reading Scripture with a friend"]], ["Equipping another woman", "2 Timothy 2:2", ["Modeling a Bible conversation", "Helping a sister lead", "Encouraging a potential Dgroup leader"]], ["Making room for another group", "Matthew 28:19–20", ["Planning a new gathering together", "Praying for the women our new groups will reach"]], ["Hope in Christ", "Romans 15:13", ["Mary’s surrender and our response", "Celebrating God’s faithfulness and praying for 2028"]]];let me='',tab=0,month=0,people=[],notes=[],slots=[],profiles={},progress={},words={},weeks=[],zone=Intl.DateTimeFormat().resolvedOptions().timeZone
+for(let i=3;i<53;i+=2){let d=new Date(Date.UTC(2027,0,1+7*i,2)),m=d.getUTCMonth();weeks.push({d,m,title:year[m][2][weeks.filter(w=>w.m===m).length],host:""})}
+const readings=[["1 Peter 3:3–4; Matthew 11:28–30", "What does Jesus teach us about gentleness when we feel burdened?"], ["John 14:15–18", "What does Jesus promise His disciples as He prepares to leave them?"], ["John 14:25–27", "How does the Helper’s ministry connect with the peace Jesus gives?"], ["Galatians 5:16–18, 24–25", "Where do our desires compete with obedience to God?"], ["Galatians 5:22–26", "Which fruit of the Spirit would change a specific interaction at home?"], ["Romans 8:22–27", "What comfort does Paul offer when we cannot find words to pray?"], ["Ephesians 6:18–20; Luke 18:1–8", "Who needs our persistent prayers this month?"], ["2 Corinthians 12:7–10", "How did Christ answer Paul’s repeated prayer, and how did Paul respond?"], ["Proverbs 3:5–6; John 15:5", "Which decision have you been trying to handle on your own?"], ["John 15:1–11", "How do Jesus’ words, love and commands shape our service?"], ["1 John 4:1–6; John 16:13–14", "What tests does John give, and how does the Spirit glorify Jesus?"], ["Proverbs 15:22; James 1:22–25", "What counsel have you received that calls for a concrete step of obedience?"], ["James 1:2–5, 19–20", "What could asking God for wisdom look like in a stressful moment?"], ["Proverbs 15:1; Ephesians 4:29–32", "How could we restate a hard truth with kindness?"], ["Colossians 4:2–4", "For whom will you pray, and what open door will you ask God for?"], ["John 4:7–15, 28–30", "How did Jesus begin the conversation, and how did the woman invite others?"], ["1 Corinthians 15:1–5; Mark 5:18–20", "How would you explain the gospel and share what Jesus has done for you?"], ["Acts 8:26–35", "What did Philip ask before explaining the passage?"], ["Luke 24:13–27", "How did Jesus listen to the disciples before opening Scripture to them?"], ["2 Timothy 2:1–2; Acts 18:24–26", "How can we give another sister space to lead and offer helpful feedback?"], ["1 Thessalonians 2:7–12", "What qualities of a caring disciple-maker can you affirm in a sister?"], ["Acts 2:42–47", "Which practices of the early church will shape our first gathering?"], ["Matthew 9:35–38", "How does Jesus’ compassion shape what we pray for future groups?"], ["Luke 1:26–38, 46–49", "What does Mary’s response teach us about trusting God amid uncertainty?"], ["Psalm 103:1–5; Ephesians 3:14–21", "Which work of God will you remember, and what will you pray for our sisters in 2028?"]]
+function study(w){
+ const i=weeks.indexOf(w)
+ const resource=i===0||i>=18&&i<=22?['Dgroup 101 · Workbook and leader’s guide','dlworkbooks/book-5-starting-point-for-small-groups/']:i>=14&&i<=17?['Explore the GLC workbooks on sharing your faith','workbooks/']:[5,6,8,9,23,24].includes(i)?['Find Book 2 · Spiritual Disciplines','workbooks/']:['Book 3 · The Holy Spirit','book-3-the-holy-spirit/']
+ const step=i<5?'Invite a sister to read a few verses and share one thing she notices.':i<14?'Pair up and pray for one situation where each of you needs the Lord’s help.':i<18?'Pray privately for one woman and choose a way to listen to her this week.':i<23?'Invite a sister to lead one question. Afterward, tell her one thing she did that helped the group.':'Thank God for a sister who helped you grow. Ask whom you could encourage next year.'
+ return '<details><summary>Prepare to lead · Bible study guide</summary><ol><li><strong>Observe.</strong> Read the passage aloud. Which word or action stands out? Give everyone a moment to think.</li><li><strong>Interpret.</strong> Who is speaking, and to whom? Ask the preparation question above. Which verse supports your answer?</li><li><strong>Apply.</strong> '+step+'</li><li><strong>Pray.</strong> Turn one truth from the passage into a prayer. Ask the Holy Spirit to help you obey.</li></ol><b>OPTIONAL CCF RESOURCE</b><p><a target="_blank" rel="noopener noreferrer" href="https://glc.ccf.org.ph/'+resource[1]+'">'+resource[0]+' ↗</a></p></details>'
+}
+function prepare(w){
+ const [refs,q]=readings[weeks.indexOf(w)]
+ return '<p><b>KEY SCRIPTURE · NASB</b><br>'+refs.split('; ').map(r=>'<a style="color:#305748;display:inline-block;padding:5px 0" target="_blank" rel="noopener noreferrer" href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(r)+'&version=NASB">'+r+' ↗</a>').join('<br>')+'</p><p><b>LEADER PREPARATION</b><br>'+q+'</p>'+study(w)
+}
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),local=d=>d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}),tabs=['Home','Schedule','Sisters','Prayer','More','One-on-one','Verses','Messages'],btn=(s,f)=>'<button onclick="'+f+'">'+s+'</button>',card=s=>'<article>'+s+'</article>',form=(s,b)=>'<form>'+s+'<button>'+b+'</button></form>',area=s=>'<textarea name="body" required placeholder="'+s+'"></textarea>',pick=()=>'<select aria-label="Month" onchange="month=+this.value;go(tab)">'+year.map((y,i)=>'<option value='+i+' '+(month==i?'selected':'')+'>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'</option>').join('')+'</select>'
+const prompts=['How has your time with God been lately?','What have you been bringing to the Lord in prayer?','What Scripture are you holding close or memorizing?','Where do you sense God calling you to obey?','How are things in your marriage or family, if you’d like to share?','Is there a struggle or temptation you’d like us to pray about?','Who are you reaching out to or discipling?','How can your Dleader support you?']
+function conversation(a,i){
+ if(!a.who||(me!==a.who&&me!==people[0]))return ''
+ return '<details><summary>One-on-one conversation guide</summary><p>Choose what to talk through together. You can skip any question or simply talk without writing.</p><small>Shared session notes · '+esc(a.who)+' and the Dleader</small>'+prompts.map((q,j)=>'<label style="display:block;margin-top:16px">'+q+'<textarea placeholder="Optional notes" oninput="slots['+i+'].answers['+j+']=this.value">'+esc(a.answers?.[j])+'</textarea></label>').join('')+'<label>One next step to revisit together<input oninput="slots['+i+'].step=this.value" value="'+esc(a.step)+'"></label>'+btn('Save notes','saveSlot('+i+')')+'</details>'
+}
+
+const validName=p=>typeof p==='string'&&/^[\p{L}][\p{L}\p{M} .’'-]{0,39}$/u.test(p)&&!(p in Object.prototype)
+
+const endpoint=window.dgroupEndpoint
+let token='',busy=false
+async function call(data){
+ const r=await fetch(endpoint,{method:'POST',credentials:'omit',body:JSON.stringify({...data,token})})
+ const x=await r.json()
+ if(x.error)throw Error(x.error)
+ return x
+}
+async function sync(op,key,value,extra={}){
+ if(busy)return
+ busy=true;main.inert=nav.inert=true;notice.textContent='Connecting…'
+ let pos=window.scrollY,open=[...main.querySelectorAll('details')].map(d=>d.open)
+ try{
+ let x=await call({op,key,value,...extra})
+ if(op==='logout'){location.reload();return}
+ if(!x.token)throw Error('No session')
+ token=x.token;me=x.me;people=x.people;profiles=x.profiles;notes=x.notes;words=x.words;progress=x.progress
+ slots=x.slots.map(a=>({...a,date:new Date(a.date)})).sort((a,b)=>a.date-b.date)
+ weeks.forEach((w,i)=>Object.assign(w,x.meetings[i]||{}))
+ refresh.hidden=false
+ go(tab)
+ if(op!=='login'){main.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);window.scrollTo(0,pos)}
+ notice.textContent=me+' · '+(op==='add'?'Added. Setup code is in the Access sheet.':op==='read'||op==='login'?'Up to date':'Saved')
+ }catch(e){notice.textContent='Could not confirm. '+e.message;alert(notice.textContent);if(e.message.includes('expired'))location.reload()}
+ finally{busy=false;main.inert=nav.inert=false}
+}
+function assign(i,p){sync('meeting',i,p,{field:'host'})}
+function slot(op,i){let a=slots[i];sync(op,a.date.toISOString(),a.answers,{step:a.step,rev:a.rev})}
+function saveSlot(i){slot('save',i)}
+async function playVoice(i,b){
+ try{let x=await call({op:'audio',key:notes[i].id});let a=document.createElement('audio');a.controls=true;a.src=x.audio;b.replaceWith(a);a.play().catch(()=>{})}catch{alert('Refresh and try again.')}
+}
+function addMember(f){
+ if(me!==people[0])return false
+ let name=f.elements.member.value.trim().replace(/\s+/g,' ').normalize()
+ let msg=f.querySelector('output')
+ if(!validName(name)){msg.textContent='Enter a name using letters, spaces, periods, apostrophes or hyphens.';return false}
+ if(people.some(p=>p.toLowerCase()===name.toLowerCase())){msg.textContent='Already listed. Add a last initial to distinguish sisters.';return false}
+ sync('add',null,name);return false
+}
+function addBox(){return '<details class="add"><summary>＋ Add member</summary><form onsubmit="return addMember(this)"><label>Member name<input name="member" required maxlength="40" autocomplete="off"></label><button>Add to roster</button> <output role="status"></output></form></details><span role="status" id="added"></span>'}
+function roster(leader){
+ const line=(w,i)=>{
+ let date=w.d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'Asia/Manila'})
+ return '<div class="assignment"><time>'+date+'</time>'+(leader?'<select aria-label="Leader for '+date+'" onchange="assign('+i+',this.value)"><option value="">Unassigned</option>'+people.map(p=>'<option '+(w.host===p?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select>':esc(w.host||'Unassigned'))+'</div>'
+ }
+ const start=Math.max(0,weeks.findIndex(w=>+w.d>=Date.now()))
+ const rows=weeks.map(line)
+ return '<div class="roster"><h2>Leader assignments</h2><p>Fridays · 10 AM Manila · <span id="count">'+weeks.filter(w=>w.host).length+'</span> of 25 assigned</p>'+(leader?addBox():'')+(start?'<details><summary>Past gatherings</summary>'+rows.slice(0,start).join('')+'</details>':'')+rows.slice(start,start+4).join('')+(start+4<rows.length?'<details id="remaining"><summary>Show remaining dates ('+(rows.length-start-4)+')</summary>'+rows.slice(start+4).join('')+'</details>':'')+'</div>'
+}
+function go(n){
+tab=n;let leader=me===people[0],key=me+month,y=year[month],v=words[key]||'',next=weeks.find(w=>+w.d>=Date.now())||weeks[0]
+const routes=[0,1,3,7,4],icons=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M4 5H20V21H4Z M4 10H20 M8 3V7 M16 3V7','M12 21L4 13C-2 6 7 0 12 7C17 0 26 6 20 13Z','M3 4H21V17H9L3 21Z M7 9H17 M7 13H13','M4 12h1m6 0h1m6 0h1']
+nav.innerHTML=routes.map((r,i)=>'<button '+(r===(routes.includes(n)?n:4)?'class="on" aria-current="page"':'')+' onclick="go('+r+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(r===4?3:1.65)+'" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'+tabs[r]+'</button>').join('')
+const row=(title,action)=>'<button class="row" onclick="'+action+'"><div>'+title+'</div><span>›</span></button>'
+let s='<h2>'+tabs[n]+'</h2>'
+const landscape='<svg aria-hidden="true" class="land" viewBox="0 0 800 340" preserveAspectRatio="none"><circle cx="678" cy="143" r="54" fill="#fffbde"/><path fill="#d7dec2" d="M310 340Q460 212 555 232T800 128V340Z"/><path fill="#b5c3a4" d="M370 340Q520 190 670 237T800 220V340Z"/><path fill="#859976" d="M430 340C590 306 665 192 800 230V340Z"/><path fill="#526d51" d="M520 340Q700 256 800 279V340Z"/></svg>'
+if(!n){
+ let date=next.d.toLocaleDateString('en-US',{month:'long',weekday:'long',day:'numeric',timeZone:'Asia/Manila'})
+ s='<section class="hero">'+landscape+'<b>NEXT GATHERING</b><h1>'+esc(next.title)+'</h1><p>'+date+' · 10 AM Manila'+(zone==='Asia/Manila'?'':'<br>Your time · '+local(next.d))+'<br>'+ '<span id="nextHost" data-index="'+weeks.indexOf(next)+'">'+(next.host?'Led by '+esc(next.host):'Leader to be assigned')+'</span></p><button class="primary" onclick="month='+next.m+';go(1);document.getElementById(&quot;guide'+weeks.indexOf(next)+'&quot;).open=true">Open study guide &nbsp; →</button></section>'+row('<small>Memory verse</small>'+year[next.m][1],'month='+next.m+';go(6)')+row('One-on-one with '+(leader?'a sister':people[0]),'go(5)')+row('Share a prayer request','go(3)')
+}
+if(!n)s+=roster(leader)
+if(n===4)s+=row('Sisters','go(2)')+row('One-on-one','go(5)')+row('Memory verses','go(6)')+row('Sign out','sync(&quot;logout&quot;)')+card('<b>OUR PRAYER FOR 2027</b><h3>Lord, help us nurture two or three new Dgroups together.</h3>Who might need a place to belong? Begin with one name in prayer.')
+if(n===1)s+=pick()+'<p>Every other Friday · 10 AM Manila</p>'+weeks.map((w,i)=>w.m===month?card('<b>'+w.d.toLocaleDateString('en-US',{timeZone:'Asia/Manila',month:'long',day:'numeric'}).toUpperCase()+' · MANILA</b><h3>'+esc(w.title)+'</h3>'+local(w.d)+'<p>Leader · '+esc(w.host||'Unassigned')+'</p><details id="guide'+i+'"><summary>Study guide</summary>'+prepare(w)+'</details>'+(leader?'<details><summary>Assign leader or edit topic</summary><label>Leader<select onchange="assign('+i+',this.value)"><option value="">Unassigned</option>'+people.map(p=>'<option '+(p===w.host?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label>Topic<input value="'+esc(w.title)+'" onchange="sync(&quot;meeting&quot;,'+i+',this.value,{field:&quot;title&quot;})"></label><button onclick="go(1)">Done</button></details>':'')):'').join('')
+if(n===2)s+=(leader?addBox():'')+card(form('Visible to all sisters<input name=body required placeholder="City and a short introduction" value="'+esc(profiles[me])+'">','Save introduction'))+people.map(p=>card('<h3>'+p+(p===people[0]?' · Dleader':'')+'</h3>'+esc(profiles[p]))).join('')
+if([3,7].includes(n)){
+let fields=n===3?'<select name=to><option value="'+esc(people[0])+'">Private with Dleader</option><option>Whole group</option></select>'+area('What would you like prayer for?'):'To<select name=to>'+people.filter(p=>p!==me).map(p=>'<option>'+p+'</option>').join('')+'</select><textarea name=body placeholder="Write a prayer or attach a voice memo"></textarea>Voice memo (up to 1.1 MB)<input type=file name=voice accept="audio/*">'
+s+=card(form(fields,n===7?'Send prayer':'Save'))+notes.map((a,i)=>a.n===n&&[a.from,a.to,'Whole group'].some(p=>p===me||a.to==='Whole group')?card('<b>'+a.from+' → '+a.to+' · '+a.date+'</b><p>'+esc(a.body)+'</p>'+(a.voice?btn('Listen to prayer','playVoice('+i+',this)'):'')+(n!==7?(a.done?(n===3?'Answered ✓':'Completed ✓'):a.from===me?btn(n===3?'Mark answered':'Mark completed','sync(&quot;answer&quot;,notes['+i+'].id)'):'Open'):'') ):'').reverse().join('')
+}
+if(n===5)s+='Accountability is part of your one-on-one conversation. No preparation is required. Times in '+zone+(leader?card(form('<input required type=datetime-local name=when>','Offer a time')):'')+slots.map((a,i)=>leader||!a.who||a.who===me?card(local(a.date)+' · '+(a.who||'Available')+' '+(a.who?btn('Cancel booking','if(confirm(&quot;Cancel and clear these session notes?&quot;)){slot(&quot;cancel&quot;,'+i+')}')+conversation(a,i):leader?btn('Withdraw','slot(&quot;withdraw&quot;,'+i+')'):btn('Book','slot(&quot;book&quot;,'+i+')'))):'').join('')+(!slots.some(a=>leader||!a.who||a.who===me)?'<p>No times available yet.</p>':'')
+if(n===6)s+=pick()+card('<h3>'+y[1]+'</h3><a target=_blank rel=noopener href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(y[1])+'&version=NASB">Read in NASB ↗</a>'+form('<textarea required name=body placeholder="Enter the verse to practice">'+esc(v)+'</textarea>','Practice')+(v?'<p>'+esc(v.split(/\s+/).map(w=>w[0]+'…').join(' '))+'</p><details><summary>Recite from the initials, then reveal</summary>'+esc(v)+'</details>':'')+btn(progress[key]?'Memorized ✓':'Mark memorized','sync(&quot;verse&quot;,month,words[me+month]||&quot;&quot;,{done:!progress[me+month]})'))+(leader?people:[me]).map(p=>card(p+' · '+year.filter((_,i)=>progress[p+i]).length+' / 12 verses')).join('')
+main.innerHTML=s;window.scrollTo(0,0)
+
+let f=main.querySelector('article form');if(f)f.onsubmit=async e=>{
+ e.preventDefault();let d=Object.fromEntries(new FormData(f))
+ if(n===2)return sync('profile',null,d.body)
+ if(n===5)return sync('offer',null,new Date(d.when).toISOString())
+ if(n===6)return sync('verse',month,d.body,{done:!!progress[key]})
+ let audio=''
+ if(d.voice?.size){
+ if(d.voice.size>1100000||!d.voice.type.startsWith('audio/'))return alert('Choose an audio file under 1.1 MB.')
+ audio=await new Promise(resolve=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(d.voice)})
+ }
+ if(!audio&&!d.body.trim())return alert('Enter a prayer or choose audio.')
+ sync('send',null,d.body,{to:d.to,n,audio})
+}
+}
+async function derive(password,salt){
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits'])
+ return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},k,256))
+}
+
+function login(){
+ main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card(form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>Password<input name="pass" type="password" minlength="12" autocomplete="current-password" required></label><details><summary>First visit? Create your password</summary>Enter a new password above (12+ characters) and your private setup code below.<input type="password" name="code" placeholder="One-time setup code"></details>','Continue')+'<p>Only share what you are comfortable storing in the group owner’s Google Sheet. The owner can access stored records, including messages.</p>')
+ let f=main.querySelector('form')
+ f.onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(f)),name=d.member.trim().normalize(),salt=new TextEncoder().encode('gqs-2027-moonandstar06:'+name),proof=Array.from(await derive(d.pass,salt),v=>v.toString(16).padStart(2,'0')).join('');sync('login',null,null,{name,proof,code:d.code.trim()})}
+}
+if(endpoint)login();else main.innerHTML=card('<h2>Gentle &amp; Quiet Spirit</h2><p>Member sign-in is being set up. Please check back soon.</p>')
+</script></html>
