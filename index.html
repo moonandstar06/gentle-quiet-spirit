@@ -182,8 +182,22 @@ function changePassword(){
  await sync('change',null,null,{currentProof:d.current?await proof(d.current,me):'',newProof:await proof(d.next,me)})
  }
 }
+function forgot(){
+ main.innerHTML=card('<h2>Reset password</h2><form><label>First name as invited<input name="member" required autocomplete="username"></label><button>Request reset code</button></form><p role="status"></p>'+btn('Back to sign in','login(false)'))
+ const f=main.querySelector('form'),msg=main.querySelector('[role=status]')
+ f.onsubmit=async e=>{
+ e.preventDefault();const d=Object.fromEntries(new FormData(f)),raw=d.member.trim().normalize(),name=raw.toUpperCase()===raw||raw.toLowerCase()===raw?raw.toLowerCase().replace(/(^| )\p{L}/gu,c=>c.toUpperCase()):raw
+ const submit=f.querySelector('button');submit.disabled=true
+ try{
+ if(!d.code){let r=await call({op:'requestReset',name});if(!r.requested)throw Error('Please try again later.')
+ f.elements.member.readOnly=true;submit.insertAdjacentHTML('beforebegin','<p>For a personal account, ask your Dleader privately for the reset code. Dleaders can find it in Access, column F. It expires 15 minutes after the first request.</p><label>Reset code<input name="code" autocomplete="one-time-code" required></label><label>New password (12+ characters)<input name="next" type="password" minlength="12" autocomplete="new-password" required></label><label>Confirm password<input name="again" type="password" required autocomplete="new-password"></label>');submit.textContent='Save new password';return}
+ if(d.next!==d.again)throw Error('Passwords do not match.')
+ const r=await call({op:'reset',name,code:d.code.trim(),newProof:await proof(d.next,name)});if(!r.changed)throw Error('Check your code or request a new one after 15 minutes.');login(false);notice.textContent='Password reset. Sign in with your new password.'
+ }catch(err){msg.textContent=err.message}finally{submit.disabled=false}
+ }
+}
 function login(first=true){
- main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card('<h3>'+(first?'Starter sign-in':'Personal sign-in')+'</h3>'+form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>'+(first?'Starter passcode':'Personal password')+'<input name="pass" type="password" autocomplete="current-password" required></label>','Sign in')+'<p role=status>'+(invite?'Your personal invitation is ready. Use your name and starter passcode.':'First time? Open the personal link from your Dleader.')+'</p><p>'+btn(first?'Use my personal password':'Use starter passcode','login('+(!first)+')')+'</p><small>Records, including messages, are stored in the group owner’s Google Sheet and can be read by the owner.</small>')
+ main.innerHTML='<section class="hero"><b>DGROUP · 2027</b><h1>Welcome, sister.</h1>Every other Friday · 10 AM Manila</section>'+card('<h3>'+(first?'Starter sign-in':'Personal sign-in')+'</h3>'+form('<label>First name as invited<input name="member" autocomplete="username" required></label><label>'+(first?'Starter passcode':'Personal password')+'<input name="pass" type="password" autocomplete="current-password" required></label>','Sign in')+'<p role=status>'+(invite?'Your personal invitation is ready. Use your name and starter passcode.':'First time? Open the personal link from your Dleader.')+'</p><p>'+btn(first?'Use my personal password':'Use starter passcode','login('+(!first)+')')+'</p>'+btn('Forgot password?','forgot()')+'<p></p><small>Records, including messages, are stored in the group owner’s Google Sheet and can be read by the owner.</small>')
  main.querySelector('form').onsubmit=async e=>{
  e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),raw=d.member.trim().normalize(),name=raw.toUpperCase()===raw||raw.toLowerCase()===raw?raw.toLowerCase().replace(/(^| )\p{L}/gu,c=>c.toUpperCase()):raw
  let device=''
